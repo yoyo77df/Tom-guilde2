@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#02040a">
-<title>GUILD GLORY — Login</title>
+<title>GLORY — Login</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Orbitron:wght@700;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
 <style>
@@ -153,61 +153,60 @@ html,body{background:radial-gradient(ellipse 60% 45% at 10% 0%,rgba(31,94,255,.3
 <body>
 <div class="bg-fx" aria-hidden="true"><div class="orb o1"></div><div class="orb o2"></div><span class="p" style="left:33%;--dx:-22px;animation-duration:10s;animation-delay:11s"></span><span class="p" style="left:53%;--dx:1px;animation-duration:11s;animation-delay:1s"></span><span class="p" style="left:11%;--dx:-58px;animation-duration:15s;animation-delay:8s"></span><span class="p" style="left:40%;--dx:42px;animation-duration:9s;animation-delay:3s"></span><span class="p" style="left:69%;--dx:8px;animation-duration:14s;animation-delay:4s"></span><span class="p" style="left:25%;--dx:45px;animation-duration:10s;animation-delay:4s"></span><span class="p" style="left:30%;--dx:60px;animation-duration:9s;animation-delay:10s"></span><span class="p" style="left:36%;--dx:42px;animation-duration:13s;animation-delay:3s"></span><span class="p" style="left:24%;--dx:-21px;animation-duration:13s;animation-delay:10s"></span><span class="p" style="left:96%;--dx:49px;animation-duration:14s;animation-delay:1s"></span><span class="p" style="left:80%;--dx:-17px;animation-duration:15s;animation-delay:8s"></span><span class="p" style="left:34%;--dx:-38px;animation-duration:12s;animation-delay:7s"></span><span class="p" style="left:38%;--dx:-49px;animation-duration:17s;animation-delay:4s"></span><span class="p" style="left:3%;--dx:56px;animation-duration:13s;animation-delay:9s"></span></div>
 <main class="layout">
-<section class="card" aria-label="GUILD GLORY login">
+<section class="card" aria-label="GLORY login">
   <div class="logo-row">
-    <div class="logo-box"><img src="/assets/GMC_logo.jpg" alt="GMClogo"></div>
-    <div><div class="brand-name">GMC<br>GLORY</div><div class="brand-sub">BOT CONTROL PANEL</div></div>
-  </div>
-  <div style="display:flex;gap:8px;margin:18px 0 14px">
-    <button type="button" class="btn" id="signin-tab" style="flex:1">SIGN IN</button>
-    <button type="button" class="btn" id="signup-tab" style="flex:1;background:#252b39">SIGN UP</button>
+    <div class="logo-box"><img src="/assets/TOM%20TxP_logo.jpg" alt="GLORYlogo"></div>
+    <div><div class="brand-name">GLORY<br>GLORY</div><div class="brand-sub">BOT CONTROL PANEL</div></div>
   </div>
   <form id="login-form">
     <div class="field"><i class="fa-solid fa-user" aria-hidden="true"></i>
-      <input id="username" type="text" placeholder="Username" autocomplete="username" minlength="3" maxlength="24" required autofocus>
+      <input id="username" type="text" placeholder="Username" autocomplete="username" required minlength="3">
     </div>
     <div class="field"><i class="fa-solid fa-lock" aria-hidden="true"></i>
-      <input id="password" type="password" placeholder="Password (minimum 8 characters)" autocomplete="current-password" minlength="8" required>
+      <input id="password" type="password" placeholder="Password (minimum 4 characters)" autocomplete="current-password" required minlength="4">
     </div>
     <div id="err" class="err" role="alert" aria-live="polite"></div>
     <button class="btn" type="submit" id="submit-btn"><i class="fa-solid fa-right-to-bracket"></i>&nbsp; SIGN IN</button>
+    <button class="btn" type="button" id="register-btn" style="margin-top:10px;background:linear-gradient(110deg,#13284d,#1f5eff);color:white" onclick="registerUser()"><i class="fa-solid fa-user-plus"></i>&nbsp; CREATE ACCOUNT</button>
   </form>
-  <div class="foot">GUILD GLORY SYSTEM</div>
+  <div class="foot">GLORY SYSTEM</div>
 </section>
 <aside class="support"><a href="https://t.me/gmcglorybdofficial" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-telegram"></i> Customer Service</a><br>Chat with us on Telegram</aside>
 </main>
 <script>
-let authMode="login";
-const form=document.getElementById("login-form");
-const err=document.getElementById("err");
-const btn=document.getElementById("submit-btn");
-function setMode(mode){
-  authMode=mode;
-  document.getElementById("signin-tab").style.background=mode==="login"?"":"#252b39";
-  document.getElementById("signup-tab").style.background=mode==="register"?"":"#252b39";
-  document.getElementById("password").autocomplete=mode==="login"?"current-password":"new-password";
-  btn.innerHTML=mode==="login"?' <i class="fa-solid fa-right-to-bracket"></i>&nbsp; SIGN IN':' <i class="fa-solid fa-user-plus"></i>&nbsp; CREATE ACCOUNT';
-  err.textContent="";
-}
-document.getElementById("signin-tab").addEventListener("click",()=>setMode("login"));
-document.getElementById("signup-tab").addEventListener("click",()=>setMode("register"));
-form.addEventListener("submit",async function(event){
-  event.preventDefault();
+async function authRequest(path){
   const username=document.getElementById("username").value.trim().toLowerCase();
   const password=document.getElementById("password").value;
-  err.textContent=""; btn.disabled=true; btn.textContent="PLEASE WAIT...";
+  const error=document.getElementById("err");
+  const button=document.getElementById("submit-btn");
+  if(!username || username.length<3 || !password || password.length<4){
+    error.textContent="Enter a username (3+ characters) and password (4+ characters)."; return;
+  }
+  error.textContent=""; button.disabled=true; button.textContent="PLEASE WAIT...";
   try{
-    const response=await fetch(authMode==="login"?"/api/auth/login":"/api/auth/register",{
-      method:"POST",headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({username,password})
-    });
+    const response=await fetch(path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({username,password})});
     const data=await response.json();
-    if(data.ok){location.href="/dashboard";return;}
-    err.textContent=data.error||"Authentication failed";
-  }catch(e){err.textContent="Connection error. Please try again.";}
-  btn.disabled=false;
-  btn.innerHTML=authMode==="login"?' <i class="fa-solid fa-right-to-bracket"></i>&nbsp; SIGN IN':' <i class="fa-solid fa-user-plus"></i>&nbsp; CREATE ACCOUNT';
-});
+    if(data.ok){ location.href="/dashboard"; return; }
+    error.textContent=data.error||"Unable to continue";
+  }catch(e){ error.textContent="Connection error. Please try again."; }
+  button.disabled=false; button.innerHTML='<i class="fa-solid fa-right-to-bracket"></i>&nbsp; SIGN IN';
+}
+document.getElementById("login-form").addEventListener("submit",e=>{e.preventDefault();authRequest("/api/auth/login");});
+async function registerUser(){
+  const username=document.getElementById("username").value.trim().toLowerCase();
+  const password=document.getElementById("password").value;
+  const error=document.getElementById("err");
+  const button=document.getElementById("register-btn");
+  if(!username || username.length<3 || !password || password.length<4){error.textContent="Username must be 3+ characters and password 4+ characters.";return;}
+  button.disabled=true; error.textContent="";
+  try{
+    const r=await fetch("/api/auth/register",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({username,password})});
+    const data=await r.json();
+    if(data.ok){await authRequest("/api/auth/login");return;}
+    error.textContent=data.error||"Could not create account";
+  }catch(e){error.textContent="Connection error. Please try again.";}
+  button.disabled=false;
+}
 </script>
   <!-- Ad: 320x50 banner -->
   <div id="ad-banner-slot" style="display:flex;justify-content:center;padding:16px 8px 28px;">
