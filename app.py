@@ -367,19 +367,19 @@ def print_colored(text: str, color: str = Colors.WHITE):
 
 
 def print_success(text: str):
-    print_colored(f"[YASIN_ OK] {text}", Colors.GREEN)
+    print_colored(f"[GMC_ OK] {text}", Colors.GREEN)
 
 
 def print_error(text: str):
-    print_colored(f"[YASIN_ ERR] {text}", Colors.RED)
+    print_colored(f"[GMC_ ERR] {text}", Colors.RED)
 
 
 def print_warning(text: str):
-    print_colored(f"[YASIN_ WARN] {text}", Colors.YELLOW)
+    print_colored(f"[GMC_ WARN] {text}", Colors.YELLOW)
 
 
 def print_info(text: str):
-    print_colored(f"[YASIN_ INFO] {text}", Colors.CYAN)
+    print_colored(f"[GMC_ INFO] {text}", Colors.CYAN)
 
 
 # ==================== BOT STATE ====================
@@ -419,7 +419,7 @@ class BotState:
                 self.logs = self.logs[-600:]
             lvl = (level or "info").lower()
             color = Colors.CYAN if lvl == "info" else (Colors.GREEN if lvl in ("success", "ok") else (Colors.RED if lvl == "error" else Colors.YELLOW))
-            print_colored(f"[{t}] [YASIN_-{lvl.upper()}] {msg}", color)
+            print_colored(f"[{t}] [GMC_-{lvl.upper()}] {msg}", color)
         except Exception:
             pass
 
@@ -686,8 +686,8 @@ def _ensure_user(users: dict, session: dict) -> dict:
 def load_coupons() -> dict:
     if not os.path.exists(COUPONS_FILE):
         default_coupons = {
-            "YASIN_-PRO-GLORY": {"credits": 500, "created": time.time(), "used_by": None},
-            "YASIN_-WELCOME": {"credits": 50, "created": time.time(), "used_by": None},
+            "GMC_-PRO-GLORY": {"credits": 500, "created": time.time(), "used_by": None},
+            "GMC_-WELCOME": {"credits": 50, "created": time.time(), "used_by": None},
         }
         save_coupons(default_coupons)
         return default_coupons
@@ -2070,7 +2070,7 @@ async def process_account_uid_pass(uid: str, password: str, region_override: Opt
                                 "uid": str(uid),
                                 "password": password or str(acc.get("password")),
                                 "account_id": str(acc.get("account_id") or uid),
-                                "nickname": acc.get("name") or f"YASIN__{str(uid)[-4:]}",
+                                "nickname": acc.get("name") or f"GMC__{str(uid)[-4:]}",
                                 "region": (region_override or acc.get("region") or region).upper(),
                                 "level": int(acc.get("level", 2) or 2),
                                 "exp": int(acc.get("exp", 48) or 48),
@@ -2178,7 +2178,7 @@ async def process_account_uid_pass(uid: str, password: str, region_override: Opt
                     return v["data"]
                 return v if v is not None else d
 
-            nickname = _gf(4) or f"YASIN__{str(uid)[-4:]}"
+            nickname = _gf(4) or f"GMC__{str(uid)[-4:]}"
             level = int(_gf(6, 1) or 1)
             exp = int(_gf(7, 0) or 0)
             likes = int(_gf(8, 0) or 0)
@@ -2229,7 +2229,7 @@ async def run_account_worker(account_data: dict, auth_uid: str, region_override:
 
     bot_state.register_account(
         uid=uid_str,
-        nickname=account_data.get("nickname", f"YASIN__{uid_str[-4:]}"),
+        nickname=account_data.get("nickname", f"GMC__{uid_str[-4:]}"),
         region=region,
         level=account_data.get("level", 1),
         exp=account_data.get("exp", 0),
@@ -2610,7 +2610,7 @@ async def account_loop_guest(uid: str, password: str, region_override: Optional[
 
 
 # ==================== FOUR-ACCOUNT SQUAD CREATION ====================
-async def create_four_accounts(region: str, clan_id: str, count: int = 4, password_prefix: str = "YASIN_", owner_username: Optional[str] = None):
+async def create_four_accounts(region: str, clan_id: str, count: int = 4, password_prefix: str = "GMC_", owner_username: Optional[str] = None):
     bot_state.creating = True
     bot_state.create_progress = []
     bot_state.create_meta = {
@@ -2652,7 +2652,7 @@ async def create_four_accounts(region: str, clan_id: str, count: int = 4, passwo
             lambda: AccountGenerator.generate_batch(
                 count=count,
                 region=region,
-                prefix="YASIN_BHAI_",
+                prefix="GMC_",
                 active_mode=True,
                 callback=_prog
             )
@@ -3977,7 +3977,7 @@ async def api_admin_create_coupon(request):
     codes = []
     now_t = time.time()
     for _ in range(count):
-        code = "YASIN_-" + secrets.token_hex(4).upper()
+        code = "GMC_-" + secrets.token_hex(4).upper()
         coupons[code] = {"credits": credits, "created": now_t, "used_by": None}
         codes.append(code)
     save_coupons(coupons)
