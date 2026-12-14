@@ -443,7 +443,8 @@ button.nav-btn.active,.nav-btn.active{background:linear-gradient(135deg,rgba(31,
             <div class="card-body">
                 <div class="info"><i class="fa-solid fa-circle-info"></i><div>Users will see this popup every time they open the dashboard (until they dismiss or you delete it).</div></div>
                 <div class="field"><label>Title</label><input id="nt-title" type="text" placeholder="e.g. Important Update"></div>
-                <div class="field"><label>Message</label><textarea id="nt-msg" placeholder="e.g. IND Server Maintenance..."></textarea></div>
+                <div class="field"><label>Message</label><textarea id="nt-msg" placeholder="Write an announcement for all users..."></textarea></div>
+                <div class="field"><label>Optional Button Link</label><input id="nt-link" type="url" placeholder="https://example.com (optional)"></div>
                 <button class="btn btn-violet" style="width:100%;justify-content:center" onclick="createNotice()"><i class="fa-solid fa-plus"></i> Post Notice</button>
                 <div id="nt-resp" class="msg"></div>
             </div>
@@ -743,17 +744,19 @@ async function saveEngineSettings(){
 async function createNotice(){
     const title = document.getElementById("nt-title").value.trim();
     const msg = document.getElementById("nt-msg").value.trim();
+    const link = document.getElementById("nt-link").value.trim();
     const resp = document.getElementById("nt-resp");
     resp.className = "msg";
     if(!title || !msg){ toast("Title & message required", "error"); return; }
     try{
-        const r = await fetch("/api/admin/notice/create", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({title, message: msg})});
+        const r = await fetch("/api/admin/notice/create", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({title, message: msg, link})});
         const d = await r.json();
         if(d.ok){
             resp.className = "msg ok";
             resp.innerText = "✅ Notice posted!";
             document.getElementById("nt-title").value = "";
             document.getElementById("nt-msg").value = "";
+            document.getElementById("nt-link").value = "";
             toast("Notice posted", "success");
             loadNotices();
         } else {
@@ -773,7 +776,7 @@ async function loadNotices(){
             <div class="row">
                 <div style="flex:1;min-width:0">
                     <div class="user-name">${esc(n.title)}</div>
-                    <div class="user-meta" style="white-space:normal;line-height:1.4;margin-top:4px">${esc(n.message).slice(0,120)}</div>
+                    <div class="user-meta" style="white-space:normal;line-height:1.4;margin-top:4px">${esc(n.message).slice(0,120)}${n.link ? '<br><span style="color:#70b3ff">Link button enabled</span>' : ''}</div>
                 </div>
                 <button class="copy" onclick="dismissNotice('${esc(n.id)}')"><i class="fa-solid fa-trash"></i> Delete</button>
             </div>`).join("");
@@ -1126,7 +1129,7 @@ a{color:#70b3ff}
 .GUILD GLORY-customer-service .cs-copy small{font-size:10px;font-weight:500;opacity:.75}
 @media(max-width:520px){.GUILD GLORY-customer-service{right:12px;bottom:90px;padding:8px 11px;gap:8px}.GUILD GLORY-customer-service .cs-icon{width:32px;height:32px}}
 </style>
-<a class="GUILD GLORY-customer-service" href="https://t.me/txt406 TxPChowdhury657" target="_blank" rel="noopener noreferrer" aria-label="Contact customer service on Telegram">
+<a class="GUILD GLORY-customer-service" href="https://t.me/gmcglorybdofficial" target="_blank" rel="noopener noreferrer" aria-label="Contact customer service on Telegram">
   <span class="cs-icon"><svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true" fill="currentColor"><path d="M21.6 3.2 18.4 20c-.2 1.2-.9 1.5-1.8.9l-5-3.7-2.4 2.3c-.3.3-.6.6-1.2.6l.4-5.1 9.3-8.4c.4-.4-.1-.6-.6-.2L5.6 13.6.7 12.1c-1.1-.3-1.1-1.1.2-1.6L20 3c.9-.3 1.8.2 1.6.2z"/></svg></span>
   <span class="cs-copy"><span>Customer Service</span><small>Chat with us on Telegram</small></span>
 </a>

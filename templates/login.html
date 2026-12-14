@@ -158,38 +158,55 @@ html,body{background:radial-gradient(ellipse 60% 45% at 10% 0%,rgba(31,94,255,.3
     <div class="logo-box"><img src="/assets/GMC_logo.jpg" alt="GMClogo"></div>
     <div><div class="brand-name">GMC<br>GLORY</div><div class="brand-sub">BOT CONTROL PANEL</div></div>
   </div>
+  <div style="display:flex;gap:8px;margin:18px 0 14px">
+    <button type="button" class="btn" id="signin-tab" style="flex:1">SIGN IN</button>
+    <button type="button" class="btn" id="signup-tab" style="flex:1;background:#252b39">SIGN UP</button>
+  </div>
   <form id="login-form">
+    <div class="field"><i class="fa-solid fa-user" aria-hidden="true"></i>
+      <input id="username" type="text" placeholder="Username" autocomplete="username" minlength="3" maxlength="24" required autofocus>
+    </div>
     <div class="field"><i class="fa-solid fa-lock" aria-hidden="true"></i>
-      <input id="password" type="password" placeholder="Enter Password" autocomplete="current-password" required autofocus>
+      <input id="password" type="password" placeholder="Password (minimum 8 characters)" autocomplete="current-password" minlength="8" required>
     </div>
     <div id="err" class="err" role="alert" aria-live="polite"></div>
-    <button class="btn" type="submit" id="submit-btn"><i class="fa-solid fa-right-to-bracket"></i>&nbsp; LOGIN</button>
+    <button class="btn" type="submit" id="submit-btn"><i class="fa-solid fa-right-to-bracket"></i>&nbsp; SIGN IN</button>
   </form>
   <div class="foot">GUILD GLORY SYSTEM</div>
 </section>
-<aside class="support"><a href="https://t.me/txt406" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-telegram"></i> Customer Service</a><br>Chat with us on Telegram</aside>
+<aside class="support"><a href="https://t.me/gmcglorybdofficial" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-telegram"></i> Customer Service</a><br>Chat with us on Telegram</aside>
 </main>
 <script>
-document.getElementById("login-form").addEventListener("submit", async function(event){
+let authMode="login";
+const form=document.getElementById("login-form");
+const err=document.getElementById("err");
+const btn=document.getElementById("submit-btn");
+function setMode(mode){
+  authMode=mode;
+  document.getElementById("signin-tab").style.background=mode==="login"?"":"#252b39";
+  document.getElementById("signup-tab").style.background=mode==="register"?"":"#252b39";
+  document.getElementById("password").autocomplete=mode==="login"?"current-password":"new-password";
+  btn.innerHTML=mode==="login"?' <i class="fa-solid fa-right-to-bracket"></i>&nbsp; SIGN IN':' <i class="fa-solid fa-user-plus"></i>&nbsp; CREATE ACCOUNT';
+  err.textContent="";
+}
+document.getElementById("signin-tab").addEventListener("click",()=>setMode("login"));
+document.getElementById("signup-tab").addEventListener("click",()=>setMode("register"));
+form.addEventListener("submit",async function(event){
   event.preventDefault();
+  const username=document.getElementById("username").value.trim().toLowerCase();
   const password=document.getElementById("password").value;
-  const error=document.getElementById("err");
-  const button=document.getElementById("submit-btn");
-  error.textContent="";
-  button.disabled=true;
-  button.textContent="PLEASE WAIT...";
+  err.textContent=""; btn.disabled=true; btn.textContent="PLEASE WAIT...";
   try{
-    const response=await fetch("/api/admin/login",{
-      method:"POST",
-      headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({password})
+    const response=await fetch(authMode==="login"?"/api/auth/login":"/api/auth/register",{
+      method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({username,password})
     });
     const data=await response.json();
-    if(data.ok){ location.href="/dashboard"; return; }
-    error.textContent=data.error||"Incorrect password";
-  }catch(e){ error.textContent="Connection error. Please try again."; }
-  button.disabled=false;
-  button.innerHTML='<i class="fa-solid fa-right-to-bracket"></i>&nbsp; LOGIN';
+    if(data.ok){location.href="/dashboard";return;}
+    err.textContent=data.error||"Authentication failed";
+  }catch(e){err.textContent="Connection error. Please try again.";}
+  btn.disabled=false;
+  btn.innerHTML=authMode==="login"?' <i class="fa-solid fa-right-to-bracket"></i>&nbsp; SIGN IN':' <i class="fa-solid fa-user-plus"></i>&nbsp; CREATE ACCOUNT';
 });
 </script>
   <!-- Ad: 320x50 banner -->

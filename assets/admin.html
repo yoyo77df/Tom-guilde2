@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>GMC GLORY — Admin Panel</title>
+<title>GUILD GLORY — Admin Panel</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=JetBrains+Mono:wght@700&family=Orbitron:wght@700;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
 <style>
@@ -318,6 +318,63 @@ html,body{background:radial-gradient(ellipse 60% 45% at 10% 0%,rgba(31,94,255,.3
 .btn-gold:hover,.lg-btn:hover,.launch-btn:hover{filter:brightness(1.12)}
 button.nav-btn.active,.nav-btn.active{background:linear-gradient(135deg,rgba(31,94,255,.55),rgba(51,129,255,.22)) !important;color:#fff !important;border-color:#3381ff !important}
 </style>
+<script id="img-loader">
+/* ছবি লোডার: images.json বা images.txt থেকে ছবির লিংক নিয়ে সব লোগো/ছবির জায়গায় বসায়।
+   images.json  → {"logo":"https://.../logo.jpg"}   (অথবা শুধু ["https://..."])
+   images.txt   → https://.../logo.jpg   (লিংক আলাদা করতে স্পেস, নতুন লাইন বা ;; ব্যবহার করুন; প্রথম লিংকই লোগো)
+   ফাইল দুটো সাইটের মূল ফোল্ডারে (index.html যেখানে আছে) রাখুন। */
+(function(){
+  var LOGO_RE=/_logo\.(?:jpe?g|png|webp|gif|svg)/i, urls={};
+  function parse(text,isJson){
+    var out={};
+    if(isJson){
+      try{var j=JSON.parse(text);
+        if(typeof j==="string")out.logo=j;
+        else if(Array.isArray(j))out.logo=j[0];
+        else if(j&&typeof j==="object")out=j;
+      }catch(e){}
+    }else{
+      var parts=text.split(/;;|\s+/).filter(Boolean);
+      parts.forEach(function(p,i){
+        var m=p.match(/^([A-Za-z_]+)=(.+)$/);
+        if(m&&!/^[a-z]+:\/\//i.test(p))out[m[1]]=m[2];
+        else if(/^(https?:|data:|\/)/i.test(p)&&!out.logo)out.logo=p;
+      });
+    }
+    return out;
+  }
+  function apply(root){
+    var u=urls.logo||urls.image||urls.url; if(!u)return;
+    var list=(root&&root.querySelectorAll)?root.querySelectorAll("img"):[];
+    if(root&&root.tagName==="IMG")list=[root];
+    for(var i=0;i<list.length;i++){
+      var im=list[i], s=im.getAttribute("src")||"";
+      if(im.dataset.imgDone)continue;
+      if(LOGO_RE.test(s)||im.hasAttribute("data-img")){
+        var k=im.getAttribute("data-img")||"logo";
+        var target=urls[k]||u;
+        if(s!==target){im.src=target;}
+        im.dataset.imgDone="1";
+      }
+    }
+  }
+  function load(){
+    fetch("/images.json",{cache:"no-cache"}).then(function(r){if(!r.ok)throw 0;return r.text();})
+      .then(function(t){return parse(t,true);})
+      .catch(function(){
+        return fetch("/images.txt",{cache:"no-cache"}).then(function(r){if(!r.ok)throw 0;return r.text();})
+          .then(function(t){return parse(t,false);});
+      })
+      .then(function(o){urls=o||{};apply(document);})
+      .catch(function(){});
+  }
+  new MutationObserver(function(ms){
+    if(!urls.logo&&!urls.image&&!urls.url)return;
+    ms.forEach(function(m){m.addedNodes.forEach(function(n){if(n.nodeType===1)apply(n);});});
+  }).observe(document.documentElement,{childList:true,subtree:true});
+  load();
+})();
+</script>
 </head>
 <body>
 
@@ -344,12 +401,12 @@ button.nav-btn.active,.nav-btn.active{background:linear-gradient(135deg,rgba(31,
     <div class="topbar">
         <div class="tb-left">
             <div class="tb-ic"><img src="/assets/GMC_logo.jpg" alt=""></div>
-            <div><div class="tb-name">ADMIN PANEL</div><div class="tb-sub">GMC GLORY • Master Control</div></div>
+            <div><div class="tb-name">ADMIN PANEL</div><div class="tb-sub">GUILD GLORY • Master Control</div></div>
         </div>
         <button class="btn btn-danger" onclick="logout()"><i class="fa-solid fa-right-from-bracket"></i> Exit</button>
     </div>
 
-    <div class="admin-intro"><div><div class="intro-kicker">GMC GLORY · ADMINISTRATION</div><div class="intro-title">Welcome to your control room</div><div class="intro-copy">Manage users, credits, notices, and launches from one place.</div></div><div class="admin-tools"><input id="admin-search" class="admin-search" type="search" placeholder="Search users, coupons, history…" aria-label="Search admin records"><button class="btn btn-gold" id="refresh-admin" type="button" onclick="manualRefreshAdmin()"><i class="fa-solid fa-rotate"></i> Refresh data</button></div></div>
+    <div class="admin-intro"><div><div class="intro-kicker">GUILD GLORY · ADMINISTRATION</div><div class="intro-title">Welcome to your control room</div><div class="intro-copy">Manage users, credits, notices, and launches from one place.</div></div><div class="admin-tools"><input id="admin-search" class="admin-search" type="search" placeholder="Search users, coupons, history…" aria-label="Search admin records"><button class="btn btn-gold" id="refresh-admin" type="button" onclick="manualRefreshAdmin()"><i class="fa-solid fa-rotate"></i> Refresh data</button></div></div>
 
     <nav class="admin-nav" aria-label="Admin sections"><a class="active" href="#overview"><i class="fa-solid fa-chart-pie"></i>Overview</a><a href="#squads"><i class="fa-solid fa-server"></i>Live Squads</a><a href="#logs"><i class="fa-solid fa-terminal"></i>Live Logs</a><a href="#tools"><i class="fa-solid fa-wand-magic-sparkles"></i>Quick tools</a><a href="#engine"><i class="fa-solid fa-sliders"></i>Engine</a><a href="#coupons"><i class="fa-solid fa-ticket"></i>Coupons</a><a href="#users"><i class="fa-solid fa-users"></i>Users</a><a href="#history"><i class="fa-solid fa-clock-rotate-left"></i>History</a></nav>
 
@@ -386,7 +443,8 @@ button.nav-btn.active,.nav-btn.active{background:linear-gradient(135deg,rgba(31,
             <div class="card-body">
                 <div class="info"><i class="fa-solid fa-circle-info"></i><div>Users will see this popup every time they open the dashboard (until they dismiss or you delete it).</div></div>
                 <div class="field"><label>Title</label><input id="nt-title" type="text" placeholder="e.g. Important Update"></div>
-                <div class="field"><label>Message</label><textarea id="nt-msg" placeholder="e.g. IND Server Maintenance..."></textarea></div>
+                <div class="field"><label>Message</label><textarea id="nt-msg" placeholder="Write an announcement for all users..."></textarea></div>
+                <div class="field"><label>Optional Button Link</label><input id="nt-link" type="url" placeholder="https://example.com (optional)"></div>
                 <button class="btn btn-violet" style="width:100%;justify-content:center" onclick="createNotice()"><i class="fa-solid fa-plus"></i> Post Notice</button>
                 <div id="nt-resp" class="msg"></div>
             </div>
@@ -686,17 +744,19 @@ async function saveEngineSettings(){
 async function createNotice(){
     const title = document.getElementById("nt-title").value.trim();
     const msg = document.getElementById("nt-msg").value.trim();
+    const link = document.getElementById("nt-link").value.trim();
     const resp = document.getElementById("nt-resp");
     resp.className = "msg";
     if(!title || !msg){ toast("Title & message required", "error"); return; }
     try{
-        const r = await fetch("/api/admin/notice/create", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({title, message: msg})});
+        const r = await fetch("/api/admin/notice/create", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({title, message: msg, link})});
         const d = await r.json();
         if(d.ok){
             resp.className = "msg ok";
             resp.innerText = "✅ Notice posted!";
             document.getElementById("nt-title").value = "";
             document.getElementById("nt-msg").value = "";
+            document.getElementById("nt-link").value = "";
             toast("Notice posted", "success");
             loadNotices();
         } else {
@@ -716,7 +776,7 @@ async function loadNotices(){
             <div class="row">
                 <div style="flex:1;min-width:0">
                     <div class="user-name">${esc(n.title)}</div>
-                    <div class="user-meta" style="white-space:normal;line-height:1.4;margin-top:4px">${esc(n.message).slice(0,120)}</div>
+                    <div class="user-meta" style="white-space:normal;line-height:1.4;margin-top:4px">${esc(n.message).slice(0,120)}${n.link ? '<br><span style="color:#70b3ff">Link button enabled</span>' : ''}</div>
                 </div>
                 <button class="copy" onclick="dismissNotice('${esc(n.id)}')"><i class="fa-solid fa-trash"></i> Delete</button>
             </div>`).join("");
@@ -1062,14 +1122,14 @@ a{color:#70b3ff}
 
 <!-- Customer Service shortcut -->
 <style>
-.GMCglory-customer-service{position:fixed;right:20px;bottom:90px;z-index:2147483000;display:flex;align-items:center;gap:10px;padding:11px 15px;border:1px solid #70b3ff;border-radius:999px;background:#101728;color:#ffffff;text-decoration:none;font:700 13px/1.2 Inter,Arial,sans-serif;box-shadow:0 8px 28px rgba(0,0,0,.45),0 0 16px rgba(112,179,255,.25)}
-.GMCglory-customer-service:hover{transform:translateY(-2px)}
-.GMCglory-customer-service .cs-icon{width:36px;height:36px;display:grid;place-items:center;border-radius:50%;background:#70b3ff;color:#ffffff;flex:none}
-.GMCglory-customer-service .cs-copy{display:flex;flex-direction:column;gap:3px}
-.GMCglory-customer-service .cs-copy small{font-size:10px;font-weight:500;opacity:.75}
-@media(max-width:520px){.GMCglory-customer-service{right:12px;bottom:90px;padding:8px 11px;gap:8px}.GMCglory-customer-service .cs-icon{width:32px;height:32px}}
+.GUILD GLORY-customer-service{position:fixed;right:20px;bottom:90px;z-index:2147483000;display:flex;align-items:center;gap:10px;padding:11px 15px;border:1px solid #70b3ff;border-radius:999px;background:#101728;color:#ffffff;text-decoration:none;font:700 13px/1.2 Inter,Arial,sans-serif;box-shadow:0 8px 28px rgba(0,0,0,.45),0 0 16px rgba(112,179,255,.25)}
+.GUILD GLORY-customer-service:hover{transform:translateY(-2px)}
+.GUILD GLORY-customer-service .cs-icon{width:36px;height:36px;display:grid;place-items:center;border-radius:50%;background:#70b3ff;color:#ffffff;flex:none}
+.GUILD GLORY-customer-service .cs-copy{display:flex;flex-direction:column;gap:3px}
+.GUILD GLORY-customer-service .cs-copy small{font-size:10px;font-weight:500;opacity:.75}
+@media(max-width:520px){.GUILD GLORY-customer-service{right:12px;bottom:90px;padding:8px 11px;gap:8px}.GUILD GLORY-customer-service .cs-icon{width:32px;height:32px}}
 </style>
-<a class="GMCglory-customer-service" href="https://t.me/txt406 TxPChowdhury657" target="_blank" rel="noopener noreferrer" aria-label="Contact customer service on Telegram">
+<a class="GUILD GLORY-customer-service" href="https://t.me/gmcglorybdofficial" target="_blank" rel="noopener noreferrer" aria-label="Contact customer service on Telegram">
   <span class="cs-icon"><svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true" fill="currentColor"><path d="M21.6 3.2 18.4 20c-.2 1.2-.9 1.5-1.8.9l-5-3.7-2.4 2.3c-.3.3-.6.6-1.2.6l.4-5.1 9.3-8.4c.4-.4-.1-.6-.6-.2L5.6 13.6.7 12.1c-1.1-.3-1.1-1.1.2-1.6L20 3c.9-.3 1.8.2 1.6.2z"/></svg></span>
   <span class="cs-copy"><span>Customer Service</span><small>Chat with us on Telegram</small></span>
 </a>

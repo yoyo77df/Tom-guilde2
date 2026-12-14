@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>GMC GLORY — Panel</title>
+<title>GUILD GLORY — Panel</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
 <style>
@@ -190,7 +190,7 @@ body{padding-bottom:90px}
 .copy-small{width:24px;height:24px;border-radius:6px;background:#0a0d15;border:1px solid var(--line2);color:#8897b3;font-size:10px;cursor:pointer;margin-left:auto}
 .copy-small:hover{color:var(--gold)}
 
-/* Refined GMC palette */
+/* Refined GMCpalette */
 .buy-banner,.notice{background:linear-gradient(135deg,rgba(20,35,69,.88),rgba(16,25,44,.9));border-color:rgba(112,179,255,.22);color:#6699ff}
 .bb-ic,.card-ic{background:rgba(112,179,255,.12)}
 .field input,.field select,.cost-line,.nav,.modal,.tx-row,.squad-bot,.avatar-menu{background-color:#0e1421;border-color:var(--line2);color:var(--text)}
@@ -723,8 +723,94 @@ html,body{background:radial-gradient(ellipse 60% 45% at 10% 0%,rgba(31,94,255,.3
 .btn-gold:hover,.lg-btn:hover,.launch-btn:hover{filter:brightness(1.12)}
 button.nav-btn.active,.nav-btn.active{background:linear-gradient(135deg,rgba(31,94,255,.55),rgba(51,129,255,.22)) !important;color:#fff !important;border-color:#3381ff !important}
 </style>
+<style id="smooth-anim">
+/* হালকা ও স্মুথ অ্যানিমেশন — শুধু transform/opacity ব্যবহার, তাই ল্যাগ হবে না */
+@keyframes amFadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes amLogoGlow{0%,100%{box-shadow:0 0 14px rgba(51,129,255,.22)}50%{box-shadow:0 0 26px rgba(112,179,255,.5)}}
+@keyframes amSweep{0%{transform:translateX(-120%)}60%,100%{transform:translateX(120%)}}
+@keyframes amLine{0%{background-position:0% 50%}100%{background-position:200% 50%}}
+body{animation:amFadeUp .5s ease-out both}
+.topbar,.top{position:relative}
+.topbar::after,.top::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;pointer-events:none;background:linear-gradient(90deg,transparent,#3381ff,#70b3ff,#3381ff,transparent);background-size:200% 100%;animation:amLine 5s linear infinite;opacity:.8}
+.tb-logo,.logo{animation:amLogoGlow 3.2s ease-in-out infinite}
+.card,.guild-card{animation:amFadeUp .55s cubic-bezier(.2,.8,.2,1) both;transition:border-color .25s,box-shadow .25s}
+.card:hover,.guild-card:hover{border-color:rgba(112,179,255,.55);box-shadow:0 10px 34px rgba(31,94,255,.18)}
+.card:nth-of-type(2){animation-delay:.06s}.card:nth-of-type(3){animation-delay:.12s}.card:nth-of-type(4){animation-delay:.18s}.card:nth-of-type(n+5){animation-delay:.24s}
+button,.btn,.nav-btn{transition:transform .18s ease,filter .2s ease,box-shadow .2s ease,background .2s ease}
+button:not(:disabled):hover,.btn:not(:disabled):hover{transform:translateY(-1px)}
+button:not(:disabled):active,.btn:not(:disabled):active{transform:scale(.97)}
+.field input:focus,.field select:focus{box-shadow:0 0 0 3px rgba(112,179,255,.16);transition:box-shadow .2s,border-color .2s}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+</style>
+<script id="img-loader">
+/* ছবি লোডার: images.json বা images.txt থেকে ছবির লিংক নিয়ে সব লোগো/ছবির জায়গায় বসায়।
+   images.json  → {"logo":"https://.../logo.jpg"}   (অথবা শুধু ["https://..."])
+   images.txt   → https://.../logo.jpg   (লিংক আলাদা করতে স্পেস, নতুন লাইন বা ;; ব্যবহার করুন; প্রথম লিংকই লোগো)
+   ফাইল দুটো সাইটের মূল ফোল্ডারে (index.html যেখানে আছে) রাখুন। */
+(function(){
+  var LOGO_RE=/_logo\.(?:jpe?g|png|webp|gif|svg)/i, urls={};
+  function parse(text,isJson){
+    var out={};
+    if(isJson){
+      try{var j=JSON.parse(text);
+        if(typeof j==="string")out.logo=j;
+        else if(Array.isArray(j))out.logo=j[0];
+        else if(j&&typeof j==="object")out=j;
+      }catch(e){}
+    }else{
+      var parts=text.split(/;;|\s+/).filter(Boolean);
+      parts.forEach(function(p,i){
+        var m=p.match(/^([A-Za-z_]+)=(.+)$/);
+        if(m&&!/^[a-z]+:\/\//i.test(p))out[m[1]]=m[2];
+        else if(/^(https?:|data:|\/)/i.test(p)&&!out.logo)out.logo=p;
+      });
+    }
+    return out;
+  }
+  function apply(root){
+    var u=urls.logo||urls.image||urls.url; if(!u)return;
+    var list=(root&&root.querySelectorAll)?root.querySelectorAll("img"):[];
+    if(root&&root.tagName==="IMG")list=[root];
+    for(var i=0;i<list.length;i++){
+      var im=list[i], s=im.getAttribute("src")||"";
+      if(im.dataset.imgDone)continue;
+      if(LOGO_RE.test(s)||im.hasAttribute("data-img")){
+        var k=im.getAttribute("data-img")||"logo";
+        var target=urls[k]||u;
+        if(s!==target){im.src=target;}
+        im.dataset.imgDone="1";
+      }
+    }
+  }
+  function load(){
+    fetch("/images.json",{cache:"no-cache"}).then(function(r){if(!r.ok)throw 0;return r.text();})
+      .then(function(t){return parse(t,true);})
+      .catch(function(){
+        return fetch("/images.txt",{cache:"no-cache"}).then(function(r){if(!r.ok)throw 0;return r.text();})
+          .then(function(t){return parse(t,false);});
+      })
+      .then(function(o){urls=o||{};apply(document);})
+      .catch(function(){});
+  }
+  new MutationObserver(function(ms){
+    if(!urls.logo&&!urls.image&&!urls.url)return;
+    ms.forEach(function(m){m.addedNodes.forEach(function(n){if(n.nodeType===1)apply(n);});});
+  }).observe(document.documentElement,{childList:true,subtree:true});
+  load();
+})();
+</script>
+
+<style>
+.channel-updates-bar{max-width:560px;margin:10px auto 0;padding:13px 16px;display:flex;align-items:center;justify-content:center;gap:11px;border-radius:13px;text-decoration:none;color:#fff;font-size:12px;font-weight:900;letter-spacing:.35px;background:linear-gradient(105deg,#0757d9,#1677ff 55%,#0b3d9b);border:1px solid rgba(112,179,255,.55);box-shadow:0 8px 24px rgba(22,119,255,.22);transition:transform .2s,box-shadow .2s}
+.channel-updates-bar:hover{transform:translateY(-2px);box-shadow:0 12px 30px rgba(22,119,255,.35)}
+.channel-updates-bar>i:first-child{font-size:19px}.channel-arrow{font-size:10px;opacity:.85}
+@media(max-width:600px){.channel-updates-bar{margin:8px 12px 0;max-width:none;padding:12px;font-size:11px}}
+</style>
 </head>
 <body>
+
+<!-- Official channel updates bar -->
+<a class="channel-updates-bar" href="https://t.me/gmcglorybdofficial" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-telegram"></i><span>Join this channel for all updates</span><i class="fa-solid fa-arrow-up-right-from-square channel-arrow"></i></a>
 
 <!-- Topbar -->
 <div class="topbar">
@@ -879,7 +965,7 @@ button.nav-btn.active,.nav-btn.active{background:linear-gradient(135deg,rgba(31,
         <div class="notice-check"><i class="fa-solid fa-check"></i></div>
         <div class="notice-title" id="notice-title">Important Update</div>
         <div class="notice-msg" id="notice-msg"></div>
-        <button class="notice-btn" onclick="contactTelegram()">Chat Now</button>
+        <a class="notice-btn" id="notice-link-btn" href="https://t.me/gmcglorybdofficial" target="_blank" rel="noopener noreferrer" style="display:none;text-decoration:none;text-align:center">Open Link</a>
     </div>
 </div>
 
@@ -1360,7 +1446,7 @@ function renderClanBundleParts(cid, clanTeams, accs, logs, statsData){
     const clanName = cInfo.clan_name || first.clan_name || ("Guild " + cid);
     const region = String(cInfo.region || first.region || "BD").toUpperCase();
     const lv = Number(cInfo.level || 1);
-    const slogan = cInfo.slogan || "GMC Automated Glory Squad";
+    const slogan = cInfo.slogan || "GMCAutomated Glory Squad";
     const membersNum = Number(cInfo.member_count || 0);
     const capacity = Number(cInfo.capacity || 55);
     const captainUid = cInfo.captain_uid ? String(cInfo.captain_uid) : "—";
@@ -1943,7 +2029,7 @@ async function copySquadValue(button){
 
 function downloadSquadInfo(){
     if(!currentSquadExport||!currentSquadExport.bots.length){toast("No squad data to download","error");return;}
-    const lines=["GMC GLORY — SQUAD INFO","Guild ID: "+currentSquadExport.clanId,"",...currentSquadExport.bots.flatMap((bot,index)=>[
+    const lines=["GUILD GLORY — SQUAD INFO","Guild ID: "+currentSquadExport.clanId,"",...currentSquadExport.bots.flatMap((bot,index)=>[
         "BOT "+(index+1),
         "Name: "+bot.nickname,
         "Level: "+bot.level,
@@ -2140,7 +2226,7 @@ document.addEventListener("click", e => {
 
 // Notice system
 function contactTelegram(){
-    window.open("https://t.me/txt406", "_blank");
+    window.open("https://t.me/gmcglorybdofficial", "_blank");
     closeNotice();
 }
 function closeNotice(){
@@ -2162,6 +2248,9 @@ async function checkNotices(){
         if(!n) return;
         document.getElementById("notice-title").innerText = n.title;
         document.getElementById("notice-msg").innerText = n.message;
+        const linkBtn = document.getElementById("notice-link-btn");
+        if(n.link){ linkBtn.href = n.link; linkBtn.style.display = "block"; linkBtn.innerText = "Open Announcement Link"; }
+        else { linkBtn.style.display = "none"; }
         document.getElementById("notice-bg").classList.add("active");
     }catch(e){}
 }
@@ -2347,14 +2436,14 @@ a{color:#70b3ff}
 
 <!-- Customer Service shortcut: opens the official Telegram support contact -->
 <style>
-.GMCglory-customer-service{position:fixed;right:22px;bottom:90px;z-index:9999;display:flex;align-items:center;gap:10px;padding:12px 17px;border:1px solid #70b3ff;border-radius:999px;background:linear-gradient(135deg,#0b0f18,#111b31);color:#ffffff;text-decoration:none;font:700 13px/1 Inter,Arial,sans-serif;box-shadow:0 8px 28px rgba(0,0,0,.38),0 0 18px #70b3ff44;transition:transform .2s ease,box-shadow .2s ease}
-.GMCglory-customer-service:hover{transform:translateY(-3px);box-shadow:0 12px 32px rgba(0,0,0,.45),0 0 24px #70b3ff66}
-.GMCglory-customer-service .cs-icon{width:34px;height:34px;display:grid;place-items:center;border-radius:50%;background:#70b3ff;color:#0b0f18;font-size:19px}
-.GMCglory-customer-service .cs-copy{display:flex;flex-direction:column;gap:3px}
-.GMCglory-customer-service .cs-copy small{font-size:10px;font-weight:500;opacity:.72}
-@media(max-width:520px){.GMCglory-customer-service{right:14px;bottom:90px;padding:9px 12px;gap:8px}.GMCglory-customer-service .cs-icon{width:32px;height:32px}}
+.GUILD GLORY-customer-service{position:fixed;right:22px;bottom:90px;z-index:9999;display:flex;align-items:center;gap:10px;padding:12px 17px;border:1px solid #70b3ff;border-radius:999px;background:linear-gradient(135deg,#0b0f18,#111b31);color:#ffffff;text-decoration:none;font:700 13px/1 Inter,Arial,sans-serif;box-shadow:0 8px 28px rgba(0,0,0,.38),0 0 18px #70b3ff44;transition:transform .2s ease,box-shadow .2s ease}
+.GUILD GLORY-customer-service:hover{transform:translateY(-3px);box-shadow:0 12px 32px rgba(0,0,0,.45),0 0 24px #70b3ff66}
+.GUILD GLORY-customer-service .cs-icon{width:34px;height:34px;display:grid;place-items:center;border-radius:50%;background:#70b3ff;color:#0b0f18;font-size:19px}
+.GUILD GLORY-customer-service .cs-copy{display:flex;flex-direction:column;gap:3px}
+.GUILD GLORY-customer-service .cs-copy small{font-size:10px;font-weight:500;opacity:.72}
+@media(max-width:520px){.GUILD GLORY-customer-service{right:14px;bottom:90px;padding:9px 12px;gap:8px}.GUILD GLORY-customer-service .cs-icon{width:32px;height:32px}}
 </style>
-<a class="GMCglory-customer-service" href="https://t.me/txt406 TxPChowdhury657" target="_blank" rel="noopener noreferrer" aria-label="Contact customer service on Telegram">
+<a class="GUILD GLORY-customer-service" href="https://t.me/gmcglorybdofficial" target="_blank" rel="noopener noreferrer" aria-label="Contact customer service on Telegram">
   <span class="cs-icon"><i class="fa-brands fa-telegram" aria-hidden="true"></i></span>
   <span class="cs-copy"><span>Customer Service</span><small>Chat with us on Telegram</small></span>
 </a>
